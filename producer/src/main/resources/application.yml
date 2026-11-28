@@ -1,0 +1,29 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: order-producer
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # Converts the Order object to JSON
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      # Wait for all in-sync replicas to acknowledge: strongest durability guarantee
+      acks: all
+      properties:
+        # Prevents duplicates when the producer retries after a transient failure
+        enable.idempotence: true
+        # Tiny batching delay: better throughput, still real-time
+        linger.ms: 5
+        # Don't add Java class names to the message headers (keeps JSON language-neutral)
+        spring.json.add.type.headers: false
+
+orders:
+  topic: ${ORDER_TOPIC:order-events}
+
+simulator:
+  enabled: ${SIMULATOR_ENABLED:true}
+  order-count: ${ORDER_COUNT:20}       # number of new orders to simulate automatically
+  interval-ms: ${INTERVAL_MS:1000}     # delay between events

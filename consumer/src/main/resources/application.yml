@@ -1,0 +1,36 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: order-consumer
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      # Consumers sharing a group id split the topic's partitions between them
+      group-id: ${CONSUMER_GROUP:order-processors}
+      # A brand-new group starts from the beginning of the topic
+      auto-offset-reset: earliest
+      # Offsets are committed by Spring after the listener succeeds (see listener.ack-mode)
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # ErrorHandlingDeserializer wraps JsonDeserializer so one malformed message
+      # doesn't crash the consumer: it is logged and skipped.
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        # Always map the JSON to our own Order class (ignore type headers from the sender)
+        spring.json.value.default.type: com.example.orders.consumer.Order
+        spring.json.use.type.headers: false
+        spring.json.trusted.packages: com.example.orders.consumer
+    listener:
+      # Commit the offset after each record is processed => at-least-once delivery
+      ack-mode: record
+      # without concurrency, the consumer gets all partitions and processes them sequentially in a single thread.
+      # with concurrency > 1, each thread gets its own consumer instance and its own partition(s)
+      # there are three different consumer IDs, one per partition.
+      # The log shows three thread names, C-1, C-2 and C-3, each paired with its own partition number.
+      concurrency: 3
+
+orders:
+  topic: ${ORDER_TOPIC:order-events}
