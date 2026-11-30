@@ -9,11 +9,13 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       # Converts the Order object to JSON
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
       # Wait for all in-sync replicas to acknowledge: strongest durability guarantee
       acks: all
       properties:
         # Prevents duplicates when the producer retries after a transient failure
+        #  use case: the producer sends a message, the broker receives it, but the ack is lost in transit.
+        # The producer retries sending the same message, which the broker sees as a duplicate. With idempotence enabled, the broker ignores the duplicate and only stores one copy of the message.
         enable.idempotence: true
         # Tiny batching delay: better throughput, still real-time
         linger.ms: 5

@@ -1,6 +1,6 @@
 # Real-Time Order Processing System (Kafka + Spring Boot)
 
-An event-driven order pipeline built with **Java 17, Spring Boot 3 and Spring for Apache Kafka**.
+An event-driven order pipeline built with **Java 21, Spring Boot 4.2 and Spring for Apache Kafka 4 (Kafka 4.3 broker)**.
 A **producer** app simulates an e-commerce platform emitting order events. Kafka carries them.
 A **consumer** app processes the events and keeps each order's status up to date.
 
@@ -54,6 +54,16 @@ order-processing-springboot/
   "status": "NEW"
 }
 ```
+
+## Versions used
+
+| Component | Version |
+|-----------|---------|
+| Apache Kafka broker (Docker image `apache/kafka`) | 4.3.1, KRaft mode, no ZooKeeper |
+| Spring Boot | 4.2.0 (Spring Framework 7, Jackson 3) |
+| Spring for Apache Kafka | managed by Spring Boot (via `spring-boot-starter-kafka`) |
+| Java | 17 minimum (21 or newer recommended) |
+| Kafka UI | kafbat/kafka-ui |
 
 ## Prerequisites
 
@@ -127,6 +137,11 @@ curl -X POST http://localhost:8081/api/orders
 ```
 The new order is published as `NEW` and then moved through `PROCESSING` and `COMPLETED` by the simulator.
 
+## Kafka UI (optional web console)
+
+`docker compose up -d` also starts Kafka UI. Open **http://localhost:8080** to see the `order-events` topic, its messages and the `order-processors` consumer group.
+Note: `localhost:9092` is the Kafka protocol port used by the apps. It is not a web page and cannot be opened in a browser.
+
 ## Configuration
 
 Set environment variables, or edit each module's `application.yml`.
@@ -159,7 +174,7 @@ Example: `ORDER_COUNT=100 INTERVAL_MS=200 mvn spring-boot:run` (in `producer/`).
 
 - **Message key = `orderId`**: all events of one order go to the same partition, so Kafka keeps their order.
 - **Producer `acks=all` + idempotence**: no lost or duplicated messages on retries.
-- **JSON via Spring Kafka's `JsonSerializer` / `JsonDeserializer`**, with `ErrorHandlingDeserializer` so a malformed message is skipped instead of crashing the consumer.
+- **JSON via Spring Kafka's `JacksonJsonSerializer` / `JacksonJsonDeserializer`**, with `ErrorHandlingDeserializer` so a malformed message is skipped instead of crashing the consumer.
 - **Offsets committed after each processed record**: at-least-once delivery; `OrderProcessor` ignores duplicate or stale statuses, so reprocessing is safe.
 - **In-memory order store** keeps the demo simple; replace the `Map` in `OrderProcessor` with a database (Spring Data JPA) for production.
 

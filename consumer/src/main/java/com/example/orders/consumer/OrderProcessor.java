@@ -35,12 +35,22 @@ public class OrderProcessor {
                     event.customerId(), event.products().size(), String.format("%.2f", event.total()));
             return;
         }
-
+        /**
+         * Example: incoming PROCESSING (1), while current NEW (0)
+         * 1 <= 0 is false, so we continue to the next check
+         */
         if (event.status().ordinal() <= current.status().ordinal()) {
+            // Example: incoming NEW (0), while current COMPLETED (2)
+            // 0 <= 2 is true, so do nothing
             log.info("IGNORED  {} {} stale/duplicate (already {})", event.orderId(), event.status(), current.status());
             return;
         }
 
+        /**
+         * Example: incoming COMPLETED (2), while current NEW (0)
+         * 2 > 0 + 1 is true, so log a warning about the skipped PROCESSING (1) step
+         * eg. WARNING <orderId> skipped a step: NEW -> COMPLETED
+         */
         if (event.status().ordinal() > current.status().ordinal() + 1) {
             log.warn("WARNING  {} skipped a step: {} -> {}", event.orderId(), current.status(), event.status());
         }
