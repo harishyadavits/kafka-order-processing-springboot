@@ -1,3 +1,6 @@
+# Project explanation with screenshots:
+[docs/Kafka_Order_Processing_Report.docx](docs/Kafka_Order_Processing_Report.docx)
+
 # Real-Time Order Processing System (Kafka + Spring Boot)
 
 An event-driven order pipeline built with **Java 21, Spring Boot 4.2 and Spring for Apache Kafka 4 (Kafka 4.3 broker)**.
